@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meu Caderno</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink-50:#FBEAF0;--pink-100:#F4C0D1;--pink-200:#ED93B1;
+  --pink-400:#D4537E;--pink-600:#993556;--pink-800:#72243E;
+  --purple-50:#EEEDFE;--purple-100:#CECBF6;--purple-200:#AFA9EC;
+  --purple-400:#7F77DD;--purple-600:#534AB7;--purple-800:#3C3489;
+  --teal-50:#E1F5EE;--teal-100:#9FE1CB;--teal-400:#1D9E75;
+  --amber-50:#FAEEDA;--amber-100:#FAC775;--amber-400:#BA7517;
+  --coral-50:#FAECE7;--coral-100:#F5C4B3;--coral-400:#D85A30;
+  --blue-50:#E6F1FB;--blue-100:#B5D4F4;--blue-400:#378ADD;--blue-800:#0C447C;
+  --bg:#fff;--bg2:#f7f4f6;--bg3:#f1edf0;
+  --text:#1a1218;--text2:#6b5b66;--text3:#a8929f;
+  --border:rgba(180,140,165,0.18);--border2:rgba(180,140,165,0.32);
+  --radius:10px;--radius-lg:16px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1218;--bg2:#231820;--bg3:#2c1f28;
+    --text:#f5eef2;--text2:#c4a8bc;--text3:#8a6e82;
+    --border:rgba(200,160,185,0.12);--border2:rgba(200,160,185,0.22);
+    --pink-50:#2a0f1c;--pink-100:#3d1527;--pink-800:#F4C0D1;
+    --purple-50:#16142a;--purple-800:#CECBF6;
+    --teal-50:#091f17;--teal-400:#5DCAA5;
+    --amber-50:#1e1405;--amber-400:#EF9F27;
+    --coral-50:#1f0e08;--coral-400:#F0997B;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+
+/* Layout */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:260px;flex-shrink:0;background:var(--bg2);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transition:transform 0.25s}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* Header */
+.top-bar{padding:14px 20px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px;background:var(--bg);flex-shrink:0}
+.top-bar h1{font-size:16px;font-weight:600;color:var(--pink-400);letter-spacing:-0.02em;flex:1}
+.menu-btn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:20px;padding:4px;display:none}
+.sync-status{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.sync-dot.ok{background:var(--teal-400)}
+.sync-dot.saving{background:var(--amber-400);animation:pulse 1s infinite}
+.sync-dot.error{background:#e24b4a}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* Auth */
+.auth-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:2rem;text-align:center}
+.auth-screen h2{font-size:22px;font-weight:600;color:var(--text)}
+.auth-screen p{font-size:14px;color:var(--text2);max-width:340px;line-height:1.6}
+.btn-google{display:flex;align-items:center;gap:10px;padding:12px 24px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;color:var(--text);transition:all 0.15s}
+.btn-google:hover{background:var(--bg2);border-color:var(--pink-400)}
+.btn-google svg{width:20px;height:20px}
+
+/* Subjects sidebar */
+.sidebar-scroll{flex:1;overflow-y:auto;padding:12px 10px}
+.sidebar-section-title{font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);padding:6px 6px 4px;margin-top:8px}
+.subject-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius);cursor:pointer;margin-bottom:1px;border:0.5px solid transparent;transition:all 0.12s}
+.subject-item:hover{background:var(--bg3)}
+.subject-item.active{background:var(--pink-50);border-color:var(--pink-100)}
+.subject-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.subject-name{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.subject-item.active .subject-name{color:var(--pink-800)}
+.subject-count{font-size:11px;color:var(--text3)}
+.lesson-item{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 28px;border-radius:var(--radius);cursor:pointer;margin-bottom:1px;border:0.5px solid transparent;transition:all 0.12s}
+.lesson-item:hover{background:var(--bg3)}
+.lesson-item.active{background:var(--pink-50);border-color:var(--pink-100)}
+.lesson-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.lesson-item.active .lesson-dot,.lesson-item.has-note .lesson-dot{background:var(--pink-400)}
+.lesson-name{font-size:12px;color:var(--text2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lesson-item.active .lesson-name{color:var(--pink-800);font-weight:500}
+.add-btn{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--radius);cursor:pointer;font-size:12px;color:var(--text3);border:none;background:transparent;width:100%;text-align:left;transition:color 0.1s}
+.add-btn:hover{color:var(--pink-400)}
+.sidebar-bottom{padding:12px 10px;border-top:0.5px solid var(--border);flex-shrink:0}
+.btn-add-subject{width:100%;padding:9px 12px;border-radius:var(--radius);border:0.5px dashed var(--border2);background:transparent;cursor:pointer;font-size:13px;color:var(--text2);display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.15s}
+.btn-add-subject:hover{border-color:var(--pink-400);color:var(--pink-400)}
+
+/* Editor */
+.editor-wrap{flex:1;overflow-y:auto;padding:2rem;max-width:780px;width:100%;margin:0 auto}
+.note-title{font-size:24px;font-weight:700;border:none;outline:none;background:transparent;width:100%;color:var(--text);margin-bottom:10px;font-family:inherit;letter-spacing:-0.02em}
+.note-title::placeholder{color:var(--text3)}
+.note-meta{display:flex;gap:6px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.note-date{font-size:12px;color:var(--text3)}
+.tag{padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;cursor:pointer;user-select:none}
+.toolbar{display:flex;gap:1px;margin-bottom:12px;padding:5px 6px;background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border);flex-wrap:wrap}
+.tb-btn{padding:5px 8px;border-radius:6px;font-size:13px;cursor:pointer;border:none;background:transparent;color:var(--text2);font-family:inherit;font-weight:500;transition:all 0.1s;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tb-btn:hover{background:var(--bg);color:var(--text)}
+.tb-sep{width:0.5px;background:var(--border2);margin:2px 3px}
+.editor{min-height:400px;outline:none;font-size:15px;line-height:1.85;color:var(--text);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;background:var(--bg);transition:border-color 0.15s}
+.editor:focus{border-color:var(--pink-200)}
+.editor:empty:before{content:attr(data-placeholder);color:var(--text3);pointer-events:none}
+.editor h1{font-size:19px;font-weight:700;color:var(--pink-800);margin:1rem 0 0.35rem;border-bottom:1.5px solid var(--pink-100);padding-bottom:5px}
+.editor h2{font-size:16px;font-weight:600;color:var(--purple-600);margin:0.8rem 0 0.25rem}
+.editor h3{font-size:14px;font-weight:600;color:var(--text2);margin:0.6rem 0 0.2rem;text-transform:uppercase;letter-spacing:0.04em}
+.editor blockquote{border-left:3px solid var(--pink-200);padding:6px 12px;color:var(--text2);font-style:italic;margin:6px 0;border-radius:0}
+.editor ul{padding-left:1.3rem}
+.editor li{margin:3px 0}
+.editor mark{background:var(--amber-100);color:var(--amber-400);padding:1px 4px;border-radius:3px}
+.editor .callout{background:var(--pink-50);border:0.5px solid var(--pink-100);border-radius:var(--radius);padding:10px 14px;margin:8px 0;font-size:14px;color:var(--pink-800)}
+.editor-actions{display:flex;align-items:center;gap:12px;margin-top:14px}
+.save-btn{padding:8px 20px;background:var(--pink-400);color:#fff;border:none;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;transition:all 0.15s;display:flex;align-items:center;gap:6px}
+.save-btn:hover{background:var(--pink-600)}
+.save-btn:active{transform:scale(0.98)}
+.saved-msg{font-size:12px;color:var(--teal-400);display:none;align-items:center;gap:5px}
+.saved-msg.show{display:flex}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--text3);text-align:center;padding:2rem}
+.empty-icon{font-size:48px;color:var(--pink-200)}
+.empty-state p{font-size:14px;line-height:1.6}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);align-items:center;justify-content:center;z-index:100}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);padding:1.5rem;width:340px;max-width:90vw}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:1rem;color:var(--text)}
+.modal input{width:100%;padding:9px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);outline:none;margin-bottom:12px}
+.modal input:focus{border-color:var(--pink-400)}
+.color-grid{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.color-swatch{width:30px;height:30px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:all 0.1s}
+.color-swatch.sel{border-color:var(--text)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.modal-btns button{padding:7px 18px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:inherit;font-weight:500}
+.btn-cancel{background:transparent;border:0.5px solid var(--border2);color:var(--text2)}
+.btn-confirm{background:var(--pink-400);border:none;color:#fff}
+.btn-danger{background:#e24b4a;border:none;color:#fff}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:10px 18px;background:var(--text);color:var(--bg);border-radius:var(--radius);font-size:13px;font-weight:500;z-index:999;opacity:0;transform:translateY(8px);transition:all 0.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Mobile */
+@media(max-width:680px){
+  .sidebar{position:fixed;inset:0 auto 0 0;z-index:50;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .menu-btn{display:flex}
+  .editor-wrap{padding:1rem}
+  .top-bar h1{font-size:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div style="padding:14px 14px 8px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:18px">📖</span>
+      <span style="font-size:13px;font-weight:600;color:var(--pink-400);flex:1;padding-left:8px">Meu Caderno</span>
+      <button class="add-btn" style="width:auto;padding:4px" onclick="openSubjectModal()" title="Nova matéria">＋</button>
+    </div>
+    <div class="sidebar-scroll" id="sidebarScroll"></div>
+    <div class="sidebar-bottom">
+      <button class="btn-add-subject" onclick="openSubjectModal()">＋ Nova matéria</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="top-bar">
+      <button class="menu-btn" id="menuBtn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+      <h1>✨ Caderno da Faculdade</h1>
+      <div class="sync-status" id="syncStatus">
+        <div class="sync-dot" id="syncDot"></div>
+        <span id="syncText">Conectando...</span>
+      </div>
+      <button onclick="signOut()" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--text3);padding:4px 8px;border-radius:6px" id="signOutBtn" title="Sair do Google">Sair</button>
+    </div>
+
+    <!-- Auth screen -->
+    <div class="auth-screen" id="authScreen">
+      <div style="font-size:48px">📒</div>
+      <h2>Meu Caderno Digital</h2>
+      <p>Conecte sua conta Google para salvar e acessar suas anotações em qualquer dispositivo.</p>
+      <button class="btn-google" onclick="signIn()">
+        <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+        Entrar com Google
+      </button>
+      <p style="font-size:12px;color:var(--text3);max-width:300px">Suas notas serão salvas em um arquivo no seu Google Drive chamado <strong>caderno_notas.json</strong>.</p>
+    </div>
+
+    <!-- Editor -->
+    <div id="appContent" style="display:none;flex:1;overflow:hidden;display:none;flex-direction:column">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">🌸</div>
+        <p>Selecione uma aula no menu lateral<br>ou crie uma nova para começar.</p>
+      </div>
+      <div class="editor-wrap" id="editorWrap" style="display:none">
+        <input class="note-title" id="noteTitleInput" placeholder="Título da aula..." />
+        <div class="note-meta" id="noteMeta"></div>
+        <div class="toolbar">
+          <button class="tb-btn" onclick="fmt('h1')" title="Tópico principal">H1</button>
+          <button class="tb-btn" onclick="fmt('h2')" title="Subtópico">H2</button>
+          <button class="tb-btn" onclick="fmt('h3')" title="Seção">H3</button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="document.execCommand('bold')" title="Negrito"><strong>N</strong></button>
+          <button class="tb-btn" onclick="document.execCommand('italic')" title="Itálico"><em>I</em></button>
+          <button class="tb-btn" onclick="fmtMark()" title="Marcador">🖊</button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="fmt('ul')" title="Lista">• Lista</button>
+          <button class="tb-btn" onclick="fmt('bq')" title="Citação">" Citação</button>
+          <button class="tb-btn" onclick="insertCallout()" title="Bloco importante">⭐ Importante</button>
+          <div class="tb-sep"></div>
+          <button class="tb-btn" onclick="addTag()" title="Tag">🏷 Tag</button>
+        </div>
+        <div class="editor" id="editor" contenteditable="true"
+          data-placeholder="Comece a escrever... Use H1 para tópicos, H2 para subtópicos, ⭐ Importante para conceitos-chave."></div>
+        <div class="editor-actions">
+          <button class="save-btn" onclick="saveNote()">💾 Salvar</button>
+          <div class="saved-msg" id="savedMsg">✓ Salvo no Drive</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="subjectModal">
+  <div class="modal">
+    <h3 id="modalTitle">Nova matéria</h3>
+    <input id="subjectNameInput" placeholder="Ex: Anatomia, Bioquímica..." />
+    <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Cor da matéria</div>
+    <div class="color-grid" id="colorGrid"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('subjectModal')">Cancelar</button>
+      <button class="btn-confirm" onclick="confirmSubject()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+// IMPORTANTE: Substitua pelo seu Client ID do Google Cloud Console
+// Veja as instruções no final desta página (abra o console do navegador)
+const CLIENT_ID = 'SEU_CLIENT_ID_AQUI.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const FILE_NAME = 'caderno_notas.json';
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let tokenClient, accessToken = null, driveFileId = null;
+let subjects = [], curSubjectId = null, curLessonId = null;
+let selColor = 'pink', editingSubjectId = null, autoSaveTimer = null;
+
+const COLORS = [
+  {name:'pink',label:'Rosa',hex:'#D4537E'},
+  {name:'purple',label:'Lilás',hex:'#7F77DD'},
+  {name:'teal',label:'Verde',hex:'#1D9E75'},
+  {name:'amber',label:'Âmbar',hex:'#BA7517'},
+  {name:'coral',label:'Coral',hex:'#D85A30'},
+  {name:'blue',label:'Azul',hex:'#378ADD'},
+];
+const COLOR_HEX = Object.fromEntries(COLORS.map(c=>[c.name,c.hex]));
+const TAG_LABELS = ['importante','prova','fórmula','dúvida','conceito','resumo'];
+const TAG_COLS   = ['pink','purple','teal','amber','coral','blue'];
+
+// ─── GOOGLE AUTH ─────────────────────────────────────────────────────────────
+function loadGapi(){
+  return new Promise(res=>{
+    const s=document.createElement('script');
+    s.src='https://accounts.google.com/gsi/client';
+    s.onload=res; document.head.appendChild(s);
+  });
+}
+
+async function initAuth(){
+  await loadGapi();
+  if(CLIENT_ID==='SEU_CLIENT_ID_AQUI.apps.googleusercontent.com'){
+    setSyncStatus('error','Configure o Client ID');
+    showToast('⚠️ Abra o console do navegador (F12) para ver as instruções de configuração');
+    console.log('%c📒 CADERNO DIGITAL — CONFIGURAÇÃO NECESSÁRIA','color:#D4537E;font-size:16px;font-weight:bold');
+    console.log(`
+Para usar o salvamento no Google Drive, você precisa de um Client ID gratuito:
+
+1. Acesse: https://console.cloud.google.com
+2. Crie um projeto (ex: "Meu Caderno")
+3. Vá em "APIs e serviços" → "Biblioteca"
+4. Ative a "Google Drive API"
+5. Vá em "Credenciais" → "Criar credenciais" → "ID do cliente OAuth 2.0"
+6. Tipo: "Aplicativo da Web"
+7. Em "Origens JavaScript autorizadas", adicione a URL onde o arquivo está hospedado
+   (ex: http://localhost para testes locais, ou https://seusite.com)
+8. Copie o Client ID gerado
+9. Abra este arquivo HTML em um editor de texto
+10. Substitua 'SEU_CLIENT_ID_AQUI.apps.googleusercontent.com' pelo seu Client ID
+
+Dica: Para testar localmente, abra este arquivo com um servidor local:
+  - Node.js: npx serve .
+  - Python: python -m http.server 8000
+    `);
+    document.getElementById('authScreen').innerHTML = `
+      <div style="font-size:48px">⚙️</div>
+      <h2 style="color:var(--pink-400)">Configuração necessária</h2>
+      <p>Para salvar no Google Drive, você precisa configurar um Client ID gratuito do Google.</p>
+      <p style="font-size:13px;color:var(--text2);max-width:380px;background:var(--bg2);padding:14px;border-radius:10px;text-align:left;line-height:1.8">
+        <strong>1.</strong> Acesse <a href="https://console.cloud.google.com" target="_blank" style="color:var(--pink-400)">console.cloud.google.com</a><br>
+        <strong>2.</strong> Crie um projeto → Ative a <strong>Google Drive API</strong><br>
+        <strong>3.</strong> Crie credenciais OAuth 2.0 (tipo: Aplicativo da Web)<br>
+        <strong>4.</strong> Adicione a URL deste arquivo em "Origens autorizadas"<br>
+        <strong>5.</strong> Cole o Client ID no código deste arquivo (linha 3 do script)<br>
+        <strong>6.</strong> Abra o console do navegador (F12) para instruções detalhadas
+      </p>
+    `;
+    return;
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPES,
+    callback: async (resp)=>{
+      if(resp.error){setSyncStatus('error','Erro ao conectar');return;}
+      accessToken = resp.access_token;
+      setSyncStatus('ok','Conectado');
+      showApp();
+      await loadFromDrive();
+    }
+  });
+  setSyncStatus('','Pronto para entrar');
+}
+
+function signIn(){tokenClient.requestAccessToken({prompt:'consent'});}
+function signOut(){
+  google.accounts.oauth2.revoke(accessToken,()=>{
+    accessToken=null; driveFileId=null; subjects=[];
+    document.getElementById('authScreen').style.display='flex';
+    document.getElementById('appContent').style.display='none';
+    setSyncStatus('','Desconectado');
+  });
+}
+
+// ─── DRIVE ───────────────────────────────────────────────────────────────────
+async function driveReq(url, opts={}){
+  const r = await fetch(url, {
+    ...opts,
+    headers:{'Authorization':'Bearer '+accessToken, ...(opts.headers||{})}
+  });
+  if(!r.ok) throw new Error('Drive API error: '+r.status);
+  return r;
+}
+
+async function loadFromDrive(){
+  setSyncStatus('saving','Carregando...');
+  try{
+    const list = await (await driveReq(
+      `https://www.googleapis.com/drive/v3/files?q=name='${FILE_NAME}' and trashed=false&fields=files(id,name)`
+    )).json();
+    if(list.files.length>0){
+      driveFileId = list.files[0].id;
+      const r = await driveReq(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`);
+      const data = await r.json();
+      subjects = data.subjects || defaultSubjects();
+    } else {
+      subjects = defaultSubjects();
+      await saveToDrive();
+    }
+    setSyncStatus('ok','Drive sincronizado');
+  } catch(e){
+    subjects = defaultSubjects();
+    setSyncStatus('error','Sem conexão');
+    showToast('Erro ao carregar do Drive — usando dados locais');
+  }
+  renderAll();
+}
+
+async function saveToDrive(){
+  setSyncStatus('saving','Salvando...');
+  try{
+    const body = JSON.stringify({subjects});
+    const blob = new Blob([body],{type:'application/json'});
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify({name:FILE_NAME,mimeType:'application/json'})],{type:'application/json'}));
+    form.append('file', blob);
+    let url, method;
+    if(driveFileId){
+      url=`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`;
+      method='PATCH';
+    } else {
+      url='https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+      method='POST';
+    }
+    const r = await driveReq(url,{method,body:form});
+    const data = await r.json();
+    if(!driveFileId) driveFileId = data.id;
+    setSyncStatus('ok','Salvo no Drive');
+    return true;
+  } catch(e){
+    setSyncStatus('error','Erro ao salvar');
+    showToast('Erro ao salvar no Drive');
+    return false;
+  }
+}
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+function defaultSubjects(){
+  return [
+    {id:'s1',name:'Anatomia',color:'pink',lessons:[
+      {id:'l1',title:'Aula 1 — Introdução',tags:['importante'],date:today(),content:'<h1>Sistema Musculoesquelético</h1><p>Estudo dos ossos, músculos e articulações do corpo humano.</p><h2>Conceitos-chave</h2><ul><li>Esqueleto axial e apendicular</li><li>Tipos de articulações</li></ul><blockquote>Lembrar: o corpo humano possui 206 ossos no adulto.</blockquote><div class="callout">⭐ Vai cair na prova: classificação das articulações por mobilidade!</div>'},
+      {id:'l2',title:'Aula 2 — Coluna',tags:['prova'],date:today(),content:''},
+    ]},
+    {id:'s2',name:'Bioquímica',color:'purple',lessons:[
+      {id:'l3',title:'Aula 1 — Carboidratos',tags:['fórmula'],date:today(),content:''},
+    ]},
+  ];
+}
+function today(){return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'});}
+function getSubject(id){return subjects.find(s=>s.id===id);}
+function getLesson(sid,lid){const s=getSubject(sid);return s?s.lessons.find(l=>l.id===lid):null;}
+function curLesson(){return getLesson(curSubjectId,curLessonId);}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderAll(){renderSidebar();renderEditor();}
+
+function renderSidebar(){
+  const el=document.getElementById('sidebarScroll');
+  el.innerHTML='';
+  subjects.forEach(s=>{
+    const item=document.createElement('div');
+    item.className='subject-item'+(s.id===curSubjectId?' active':'');
+    item.innerHTML=`<div class="subject-dot" style="background:${COLOR_HEX[s.color]||COLOR_HEX.pink}"></div>
+      <span class="subject-name">${s.name}</span>
+      <span class="subject-count">${s.lessons.length}</span>`;
+    item.onclick=()=>{curSubjectId=s.id;curLessonId=null;renderAll();};
+    el.appendChild(item);
+    if(s.id===curSubjectId){
+      s.lessons.forEach(l=>{
+        const li=document.createElement('div');
+        li.className='lesson-item'+(l.id===curLessonId?' active':'')+(l.content?' has-note':'');
+        li.innerHTML=`<div class="lesson-dot"></div><span class="lesson-name">${l.title}</span>`;
+        li.onclick=(e)=>{e.stopPropagation();curLessonId=l.id;renderEditor();renderSidebar();closeSidebarMobile();};
+        el.appendChild(li);
+      });
+      const addL=document.createElement('button');
+      addL.className='add-btn';addL.innerHTML='＋ Nova aula';
+      addL.style.paddingLeft='28px';
+      addL.onclick=(e)=>{e.stopPropagation();addLesson();};
+      el.appendChild(addL);
+    }
+  });
+}
+
+function renderEditor(){
+  const lesson=curLesson();
+  const empty=document.getElementById('emptyState');
+  const wrap=document.getElementById('editorWrap');
+  if(!lesson){empty.style.display='flex';wrap.style.display='none';return;}
+  empty.style.display='none';wrap.style.display='block';
+  document.getElementById('noteTitleInput').value=lesson.title;
+  const meta=document.getElementById('noteMeta');
+  meta.innerHTML=`<span class="note-date">📅 ${lesson.date||today()}</span>`;
+  lesson.tags.forEach(t=>{
+    const idx=TAG_LABELS.indexOf(t);
+    const col=TAG_COLS[idx>=0?idx:0];
+    const tag=document.createElement('span');
+    tag.className=`tag`;
+    tag.style.cssText=`background:var(--${col}-50);color:var(--${col}-800)`;
+    tag.textContent=t; tag.title='Clique para remover';
+    tag.onclick=()=>{lesson.tags=lesson.tags.filter(x=>x!==t);renderEditor();};
+    meta.appendChild(tag);
+  });
+  document.getElementById('editor').innerHTML=lesson.content||'';
+  document.getElementById('savedMsg').classList.remove('show');
+}
+
+// ─── EDITOR ACTIONS ──────────────────────────────────────────────────────────
+function fmt(type){
+  const editor=document.getElementById('editor');editor.focus();
+  const sel=window.getSelection();if(!sel.rangeCount)return;
+  const range=sel.getRangeAt(0);
+  let el;
+  if(type==='h1')el=document.createElement('h1');
+  else if(type==='h2')el=document.createElement('h2');
+  else if(type==='h3')el=document.createElement('h3');
+  else if(type==='ul'){el=document.createElement('ul');const li=document.createElement('li');li.textContent=sel.toString()||'Item';el.appendChild(li);}
+  else if(type==='bq'){el=document.createElement('blockquote');}
+  if(el&&type!=='ul')el.textContent=sel.toString()||(type==='bq'?'Observação ou citação':'Título');
+  if(el){range.deleteContents();range.insertNode(el);range.setStartAfter(el);range.collapse(true);sel.removeAllRanges();sel.addRange(range);}
+}
+function fmtMark(){
+  const editor=document.getElementById('editor');editor.focus();
+  const sel=window.getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
+  const range=sel.getRangeAt(0);
+  const mark=document.createElement('mark');mark.textContent=range.toString();
+  range.deleteContents();range.insertNode(mark);range.setStartAfter(mark);range.collapse(true);sel.removeAllRanges();sel.addRange(range);
+}
+function insertCallout(){
+  const editor=document.getElementById('editor');editor.focus();
+  const sel=window.getSelection();if(!sel.rangeCount)return;
+  const range=sel.getRangeAt(0);
+  const div=document.createElement('div');div.className='callout';
+  div.textContent=sel.toString()||'Conceito importante para lembrar!';
+  range.deleteContents();range.insertNode(div);range.setStartAfter(div);range.collapse(true);sel.removeAllRanges();sel.addRange(range);
+}
+function addTag(){
+  const lesson=curLesson();if(!lesson)return;
+  const avail=TAG_LABELS.filter(t=>!lesson.tags.includes(t));
+  if(!avail.length){showToast('Todas as tags já foram adicionadas');return;}
+  lesson.tags.push(avail[0]);renderEditor();
+}
+
+async function saveNote(){
+  const lesson=curLesson();if(!lesson)return;
+  lesson.title=document.getElementById('noteTitleInput').value||lesson.title;
+  lesson.content=document.getElementById('editor').innerHTML;
+  lesson.date=lesson.date||today();
+  renderSidebar();
+  const ok=await saveToDrive();
+  if(ok){
+    const msg=document.getElementById('savedMsg');
+    msg.classList.add('show');setTimeout(()=>msg.classList.remove('show'),2500);
+  }
+}
+
+// ─── LESSONS / SUBJECTS ──────────────────────────────────────────────────────
+function addLesson(){
+  const s=getSubject(curSubjectId);if(!s)return;
+  const n=s.lessons.length+1;
+  const id='l'+Date.now();
+  s.lessons.push({id,title:`Aula ${n} — Nova aula`,tags:[],date:today(),content:''});
+  curLessonId=id;renderAll();
+  setTimeout(()=>{const inp=document.getElementById('noteTitleInput');if(inp){inp.focus();inp.select();}},50);
+}
+
+let selColorModal='pink', editingSubjId=null;
+function openSubjectModal(editId=null){
+  editingSubjId=editId;
+  const modal=document.getElementById('subjectModal');
+  document.getElementById('modalTitle').textContent=editId?'Editar matéria':'Nova matéria';
+  if(editId){const s=getSubject(editId);document.getElementById('subjectNameInput').value=s.name;selColorModal=s.color;}
+  else{document.getElementById('subjectNameInput').value='';selColorModal='pink';}
+  buildColorGrid();
+  modal.classList.add('show');
+  setTimeout(()=>document.getElementById('subjectNameInput').focus(),50);
+}
+function buildColorGrid(){
+  const grid=document.getElementById('colorGrid');grid.innerHTML='';
+  COLORS.forEach(c=>{
+    const sw=document.createElement('div');
+    sw.className='color-swatch'+(c.name===selColorModal?' sel':'');
+    sw.style.background=c.hex;sw.title=c.label;
+    sw.onclick=()=>{selColorModal=c.name;buildColorGrid();};
+    grid.appendChild(sw);
+  });
+}
+async function confirmSubject(){
+  const name=document.getElementById('subjectNameInput').value.trim();
+  if(!name)return;
+  if(editingSubjId){
+    const s=getSubject(editingSubjId);s.name=name;s.color=selColorModal;
+  } else {
+    const id='s'+Date.now();
+    subjects.push({id,name,color:selColorModal,lessons:[]});
+    curSubjectId=id;curLessonId=null;
+  }
+  closeModal('subjectModal');
+  renderAll();
+  await saveToDrive();
+}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+
+// ─── UI HELPERS ──────────────────────────────────────────────────────────────
+function showApp(){
+  document.getElementById('authScreen').style.display='none';
+  const app=document.getElementById('appContent');
+  app.style.display='flex';app.style.flexDirection='column';app.style.flex='1';app.style.overflow='hidden';
+  document.getElementById('signOutBtn').style.display='block';
+}
+function setSyncStatus(type,text){
+  const dot=document.getElementById('syncDot');
+  const txt=document.getElementById('syncText');
+  dot.className='sync-dot'+(type?' '+type:'');
+  txt.textContent=text;
+}
+function showToast(msg,dur=3000){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+function closeSidebarMobile(){if(window.innerWidth<=680)document.getElementById('sidebar').classList.remove('open');}
+
+// ─── EVENT LISTENERS ─────────────────────────────────────────────────────────
+document.getElementById('noteTitleInput')?.addEventListener('input',()=>{
+  const l=curLesson();if(l)l.title=document.getElementById('noteTitleInput').value;renderSidebar();
+});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveNote();}
+});
+document.getElementById('subjectModal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('subjectModal'))closeModal('subjectModal');
+});
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.getElementById('signOutBtn').style.display='none';
+document.getElementById('appContent').style.display='none';
+initAuth();
+</script>
+</body>
+</html>
